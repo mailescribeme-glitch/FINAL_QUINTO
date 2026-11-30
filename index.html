@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proyecto Final · Desarrollo de Sistemas I · COBAEM 03</title>
+<style>
+  :root{
+    --azul:#1e3a8a; --azul2:#2563eb; --cian:#0ea5e9;
+    --verde:#059669; --verde2:#10b981; --ambar:#d97706;
+    --rojo:#dc2626; --gris:#64748b; --fondo:#f1f5f9;
+    --tarjeta:#ffffff; --borde:#e2e8f0; --texto:#1e293b;
+    --primary:#1a5276; --secondary:#2980b9; --accent:#e67e22;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:'Segoe UI',system-ui,Arial,sans-serif;
+    background:var(--fondo); color:var(--texto); line-height:1.55;
+  }
+  header.hero{
+    background:linear-gradient(135deg,#1e3a8a 0%,#0ea5e9 100%);
+    color:#fff; padding:2rem 1rem 1.6rem; text-align:center;
+    border-radius:0 0 26px 26px; box-shadow:0 8px 24px rgba(30,58,138,.25);
+  }
+  header.hero h1{margin:0 0 .25rem; font-size:1.8rem; letter-spacing:-.5px;}
+  header.hero p{margin:.15rem 0; font-size:.95rem; opacity:.95;}
+  .encuadre{
+    background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.3);
+    border-radius:14px; padding:.7rem 1.1rem; display:inline-block;
+    margin-top:.9rem; font-size:.85rem; backdrop-filter:blur(4px);
+  }
+  main{max-width:1040px; margin:1.6rem auto; padding:0 1rem;}
+  .card{
+    background:var(--tarjeta); border-radius:16px; padding:1.4rem 1.5rem;
+    box-shadow:0 4px 16px rgba(15,23,42,.06); margin-bottom:1.3rem;
+    border-top:4px solid var(--azul2);
+  }
+  .card.verde{border-top-color:var(--verde2);}
+  .card.ambar{border-top-color:var(--ambar);}
+  .card.rojo{border-top-color:var(--rojo);}
+  h2{color:var(--azul); margin:.1rem 0 .9rem; font-size:1.3rem;
+     border-bottom:2px solid var(--borde); padding-bottom:.45rem;}
+  h3{color:var(--azul2); margin:1.1rem 0 .45rem; font-size:1.05rem;}
+  label{font-weight:600; display:block; margin:.55rem 0 .25rem; font-size:.9rem;}
+  select,input[type=text],input[type=date]{
+    width:100%; padding:.65rem .85rem; border:2px solid var(--borde);
+    border-radius:10px; font-size:.98rem; background:#f8fafc; color:var(--texto);
+    transition:border .2s, box-shadow .2s; font-family:inherit;
+  }
+  select:focus,input[type=text]:focus,input[type=date]:focus{
+    outline:none; border-color:var(--azul2); box-shadow:0 0 0 3px rgba(37,99,235,.12);
+    background:#fff;
+  }
+  .btn{
+    background:var(--azul2); color:#fff; border:none; padding:.65rem 1.3rem;
+    border-radius:10px; font-size:.93rem; font-weight:600; cursor:pointer;
+    transition:background .2s, transform .1s;
+  }
+  .btn:hover{background:var(--azul);}
+  .btn:active{transform:scale(.97);}
+  .btn.verde{background:var(--verde2);} .btn.verde:hover{background:var(--verde);}
+  .btn.gris{background:var(--gris);} .btn.gris:hover{background:#475569;}
+  .btn.rojo{background:var(--rojo);} .btn.rojo:hover{background:#b91c1c;}
+  .oculto{display:none !important;}
+  .alumno-box{
+    background:linear-gradient(135deg,#eff6ff,#e0f2fe);
+    border:2px solid #bfdbfe; border-radius:14px; padding:.9rem 1.2rem;
+    margin-top:.9rem;
+  }
+  .alumno-box .nombre{font-size:1.2rem; font-weight:700; color:var(--azul);}
+  .alumno-box .proyecto{font-size:.95rem; color:#0c4a6e; margin-top:.15rem;}
+  .alumno-box .empresa{
+    display:inline-block; margin-top:.4rem; background:var(--azul2); color:#fff;
+    padding:.3rem .85rem; border-radius:30px; font-weight:600; font-size:.88rem;
+  }
+  .etapa{
+    display:flex; gap:.9rem; align-items:flex-start;
+    background:#f8fafc; border:1px solid var(--borde); border-radius:14px;
+    padding:.9rem 1.1rem; margin-bottom:.75rem; transition:all .25s;
+  }
+  .etapa.bloqueada{opacity:.75;}
+  .etapa.desbloqueada{
+    background:linear-gradient(135deg,#ecfdf5,#f0fdf4);
+    border-color:#86efac;
+  }
+  .etapa .num{
+    flex:0 0 44px; height:44px; border-radius:10px; display:flex;
+    align-items:center; justify-content:center; font-weight:800; font-size:1.1rem;
+    background:#e2e8f0; color:var(--gris);
+  }
+  .etapa.desbloqueada .num{background:var(--verde2); color:#fff;}
+  .etapa .cuerpo{flex:1;}
+  .etapa .titulo{font-weight:700; font-size:1rem; color:var(--texto);}
+  .etapa .peso{
+    font-size:.75rem; font-weight:700; background:#dbeafe; color:#1e40af;
+    padding:.12rem .55rem; border-radius:20px; margin-left:.35rem;
+  }
+  .etapa .peso.req{background:#fef3c7; color:#92400e;}
+  .etapa .peso.final{background:#dcfce7; color:#166534;}
+  .etapa .estado{font-size:.8rem; margin-top:.2rem;}
+  .estado.ok{color:var(--verde); font-weight:600;}
+  .estado.lock{color:var(--gris);}
+  .etapa .detalle{
+    margin-top:.6rem; padding-top:.6rem; border-top:1px dashed var(--borde);
+    font-size:.9rem; color:#334155;
+  }
+  .etapa .detalle ul{margin:.35rem 0 .35rem 1.05rem; padding:0;}
+  .etapa .detalle li{margin-bottom:.2rem;}
+  .input-codigo{
+    display:flex; gap:.5rem; margin-top:.55rem; flex-wrap:wrap;
+  }
+  .input-codigo input{flex:1; min-width:150px; text-transform:uppercase; letter-spacing:2px; font-weight:700;}
+  .input-codigo button{white-space:nowrap;}
+  .msg-codigo{font-size:.82rem; font-weight:600; margin-top:.3rem;}
+  .msg-codigo.ok{color:var(--verde);} .msg-codigo.err{color:var(--rojo);}
+  .honestidad{
+    background:linear-gradient(135deg,#fffbeb,#fef3c7);
+    border-left:5px solid var(--ambar); border-radius:12px;
+    padding:.9rem 1.2rem; font-size:.92rem; color:#78350f;
+  }
+  .honestidad b{color:#92400e;}
+  .regla-oro{
+    background:linear-gradient(135deg,#eff6ff,#dbeafe);
+    border:2px solid #93c5fd; border-radius:14px;
+    padding:1rem 1.3rem; margin:.8rem 0; font-size:.95rem; color:#1e3a8a;
+  }
+  .regla-oro b{color:#1e40af;}
+  .asistencia{
+    background:linear-gradient(135deg,#fef2f2,#fee2e2);
+    border:2px solid #fca5a5; border-radius:14px;
+    padding:1rem 1.3rem; margin:.8rem 0; font-size:.93rem; color:#7f1d1d;
+  }
+  .asistencia b{color:#991b1b;}
+  .asistencia .chip{
+    display:inline-block; background:var(--rojo); color:#fff; font-weight:700;
+    padding:.15rem .65rem; border-radius:20px; font-size:.78rem; margin-right:.3rem;
+  }
+  table.rubrica{width:100%; border-collapse:collapse; font-size:.86rem; margin-top:.5rem;}
+  table.rubrica th{background:#e0e7ff; color:#1e3a8a; padding:.55rem .45rem; text-align:left; border:1px solid #c7d2fe; font-size:.8rem;}
+  table.rubrica td{padding:.5rem .45rem; border:1px solid var(--borde); vertical-align:top;}
+  table.rubrica tr:nth-child(even) td{background:#f8fafc;}
+  table.rubrica td.pts{font-weight:700; color:var(--azul); text-align:center; white-space:nowrap;}
+  table.rubrica td.req{text-align:center; color:var(--ambar); font-weight:700;}
+  table.rubrica td.si{text-align:center; color:var(--verde); font-weight:700;}
+  table.rubrica tr.total td{background:#dbeafe !important; font-weight:800; color:#1e3a8a; border-top:2px solid #1e40af;}
+  .barra-pts{
+    display:inline-block; height:8px; border-radius:6px; vertical-align:middle;
+    background:linear-gradient(90deg,#2563eb,#0ea5e9); margin-left:.3rem;
+  }
+  .progreso-wrap{background:#e2e8f0; border-radius:30px; height:13px; overflow:hidden; margin:.55rem 0 .15rem;}
+  .progreso-bar{height:100%; width:0%; background:linear-gradient(90deg,#10b981,#0ea5e9); transition:width .5s;}
+  .progreso-txt{font-size:.8rem; color:var(--gris); font-weight:600;}
+  .footer{text-align:center; padding:1.4rem 1rem; color:var(--gris); font-size:.8rem;}
+
+  /* ============ ACUSE IMPRIMIBLE ============ */
+  .acuse-wrap{
+    background:#fff; border-radius:16px; padding:1.4rem 1.6rem;
+    box-shadow:0 4px 16px rgba(15,23,42,.06); margin-bottom:1.3rem;
+    border-top:4px solid var(--primary);
+  }
+  .acuse-encabezado{
+    text-align:center; border-bottom:3px solid var(--primary);
+    padding-bottom:.7rem; margin-bottom:.8rem; position:relative;
+  }
+  .acuse-encabezado .inst{
+    font-size:.7rem; font-weight:600; color:var(--secondary);
+    text-transform:uppercase; letter-spacing:1.1px;
+  }
+  .acuse-encabezado h2{
+    font-size:1.1rem; color:var(--primary); margin:.3rem 0 .15rem;
+    text-transform:uppercase; letter-spacing:.5px; border:none; padding:0;
+  }
+  .acuse-encabezado .sub{font-size:.82rem; color:var(--texto); font-weight:500; margin:.08rem 0;}
+  .acuse-encabezado .datos{font-size:.75rem; color:#555; margin:.1rem 0;}
+  .folio{position:absolute; top:0; right:0; font-size:.66rem; color:#888; font-family:monospace;}
+  .acuse-wrap h3{
+    color:var(--primary); font-size:.86rem; border-left:4px solid var(--accent);
+    padding-left:.55rem; margin:.7rem 0 .3rem; text-transform:uppercase;
+    letter-spacing:.4px; border-bottom:none;
+  }
+  .acuse-wrap p{margin:.25rem 0; text-align:justify; font-size:.8rem;}
+  .acuse-wrap ul,.acuse-wrap ol{margin:.25rem 0; padding-left:1.05rem;}
+  .acuse-wrap li{font-size:.79rem; margin-bottom:.18rem; text-align:justify;}
+  .aviso-importante{
+    background:#fdf2e9; border:2px solid var(--accent); border-radius:5px;
+    padding:.5rem .85rem; margin:.6rem 0; font-weight:600; color:#7e5109;
+    text-align:center; font-size:.82rem;
+  }
+  .aviso-importante span{display:block; font-size:.76rem; color:var(--rojo); margin-top:.15rem;}
+  .tabla-condiciones{width:100%; border-collapse:collapse; margin:.45rem 0; font-size:.78rem;}
+  .tabla-condiciones th{background:var(--primary); color:#fff; padding:.35rem .45rem; text-align:left; font-size:.75rem;}
+  .tabla-condiciones td{border:1px solid #dee2e6; padding:.35rem .45rem; vertical-align:top;}
+  .tabla-condiciones tr:nth-child(even){background:#f8f9fa;}
+  .nivel-ok{color:var(--verde); font-weight:700;}
+  .nivel-alerta{color:var(--accent); font-weight:700;}
+  .nivel-critico{color:var(--rojo); font-weight:700;}
+  .firma-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:1.6rem; margin-top:.9rem;
+  }
+  .firma-campo{text-align:center; position:relative;}
+  .nombre-impreso{
+    font-size:.8rem; font-weight:600; color:var(--primary);
+    text-transform:uppercase; min-height:16px; margin-bottom:-4px;
+  }
+  .espacio-firma-real{
+    height:50px; display:flex; align-items:center; justify-content:center;
+  }
+  #canvasFirmaClon{margin:0 auto;}
+  .firma-linea{
+    border-top:1.5px solid var(--texto); padding-top:.3rem;
+    font-size:.76rem; font-weight:600; width:100%;
+  }
+  .firma-linea small{display:block; font-weight:400; color:#666; font-size:.68rem;}
+  .firma-digital{margin-top:.6rem; text-align:center;}
+  .firma-digital h4{color:var(--primary); font-size:.85rem; margin-bottom:.3rem;}
+  .firma-digital p{font-size:.72rem; color:#666; margin-bottom:.3rem;}
+  .canvas-firma-wrapper{
+    display:inline-block; border:2px dashed #bdc3c7; border-radius:5px;
+    background:#fcfcfc; padding:3px; position:relative;
+  }
+  #canvasFirma{
+    display:block; border-radius:4px; background:#fff; cursor:crosshair;
+    touch-action:none; -webkit-user-select:none; user-select:none;
+    width:100%; max-width:400px; height:100px;
+  }
+  .canvas-firma-wrapper .pista{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    color:#ccc; font-size:.8rem; font-style:italic; pointer-events:none;
+  }
+  .canvas-firma-wrapper.firmado .pista{display:none;}
+  .botones-firma{
+    margin-top:.6rem; display:flex; gap:.45rem; justify-content:center; flex-wrap:wrap;
+  }
+  .btn-firma{
+    background:#fff; border:2px solid var(--secondary); color:var(--secondary);
+    padding:.5rem .9rem; border-radius:5px; font-size:.8rem; font-weight:600;
+    cursor:pointer; transition:all .2s; font-family:inherit;
+  }
+  .btn-firma:hover{background:var(--secondary); color:#fff;}
+  .btn-firma.limpiar{border-color:var(--rojo); color:var(--rojo);}
+  .btn-firma.limpiar:hover{background:var(--rojo); color:#fff;}
+  .btn-firma.guardar{border-color:var(--verde); color:var(--verde);}
+  .btn-firma.guardar:hover{background:var(--verde); color:#fff;}
+  .aviso-nombre{
+    background:#fdecea; border:1px solid var(--rojo); color:var(--rojo);
+    padding:.45rem .85rem; border-radius:5px; font-size:.76rem; font-weight:600;
+    margin:.55rem auto; max-width:400px; display:none;
+  }
+  .aviso-nombre.visible{display:block;}
+  .campo-dato.error input{border-color:var(--rojo); color:var(--rojo);}
+  .campo-dato .mensaje-error{
+    font-size:.66rem; color:var(--rojo); font-weight:600; margin-top:.12rem; display:none;
+  }
+  .campo-dato.error .mensaje-error{display:block;}
+  .acuse-alumno-datos{
+    display:grid; grid-template-columns:1fr 1fr; gap:.7rem; margin:.7rem 0;
+  }
+  .campo-dato label{
+    font-weight:600; color:var(--primary); font-size:.74rem;
+    display:block; margin-bottom:.12rem;
+  }
+  .campo-dato input[type=text],.campo-dato input[type=date]{
+    width:100%; border:none; border-bottom:1px solid #999; border-radius:0;
+    background:transparent; padding:.22rem 0; font-size:.83rem;
+  }
+  .campo-dato input[type=text]:focus,.campo-dato input[type=date]:focus{
+    outline:none; border-bottom-color:var(--secondary);
+    box-shadow:none; background:transparent;
+  }
+  .selector-grupo{display:flex; gap:.7rem; align-items:center; padding:.1rem 0;}
+  .selector-grupo label{
+    display:flex; align-items:center; gap:.3rem; font-weight:600;
+    color:var(--primary); font-size:.8rem; cursor:pointer;
+    border:2px solid #dee2e6; padding:.25rem .65rem; border-radius:5px;
+    margin:0;
+  }
+  .selector-grupo label:hover{border-color:var(--secondary); background:#eaf2f8;}
+  .selector-grupo input[type=radio]{accent-color:var(--primary); width:13px; height:13px; cursor:pointer;}
+  .selector-grupo label:has(input:checked){
+    border-color:var(--primary); background:#eaf2f8;
+    box-shadow:0 0 0 2px rgba(26,82,118,.15);
+  }
+  .ayuda{font-size:.66rem; color:#888; font-style:italic; margin-top:.08rem;}
+
+  @media(max-width:700px){
+    header.hero h1{font-size:1.35rem;}
+    .etapa .num{flex-basis:36px; height:36px; font-size:.95rem;}
+    .card,.acuse-wrap{padding:1rem;}
+    .firma-grid,.acuse-alumno-datos{grid-template-columns:1fr; gap:.8rem;}
+  }
+
+  /* ============ IMPRESIÓN ============ */
+  @media print{
+    body{background:#fff; padding:0; font-size:9.5pt; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+    .no-print{display:none !important;}
+    .acuse-wrap{
+      box-shadow:none; border-radius:0; padding:0; margin:0; border:none;
+      page-break-inside:avoid; break-inside:avoid;
+    }
+    .acuse-encabezado h2{font-size:1rem;}
+    .acuse-wrap h3{font-size:.82rem; margin:.5rem 0 .2rem;}
+    .acuse-wrap p,.acuse-wrap li{font-size:.74rem;}
+    .tabla-condiciones{font-size:.68rem;}
+    .tabla-condiciones th,.tabla-condiciones td{padding:.25rem .35rem;}
+    .firma-grid{margin-top:.6rem; gap:1.2rem;}
+    .firma-digital h4,.firma-digital p,.botones-firma,.aviso-nombre,
+    .canvas-firma-wrapper .pista,.ayuda{display:none !important;}
+    .canvas-firma-wrapper{border:none !important; background:transparent !important; padding:0 !important;}
+    #canvasFirma{height:80px;}
+    .folio{position:static; text-align:right; font-size:.62rem;}
+    @page{size:letter; margin:9mm;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero no-print">
+  <h1>📘 Proyecto Final Integrador</h1>
+  <p><strong>Desarrollo de Sistemas I</strong> · Módulo III · Quinto Semestre</p>
+  <p>Guía interactiva del alumno · Ciclo Escolar 2026-2027</p>
+  <div class="encuadre">
+    <b>COLEGIO DE BACHILLERES DEL ESTADO DE MÉXICO</b><br>
+    Plantel 03 Chimalhuacán<br>
+    <b>Docente:</b> LIA José Huidobro Espejel &nbsp;|&nbsp;
+    <b>Grupos:</b> 501 y 502 &nbsp;|&nbsp;
+    <b>Ciclo:</b> 2026-B
+  </div>
+</header>
+
+<main>
+
+  <!-- ========== 1. IDENTIFICACIÓN ========== -->
+  <section class="card no-print">
+    <h2>1. Identifícate</h2>
+    <p style="margin-top:0;color:#475569;font-size:.93rem;">
+      Selecciona tu nombre. La página te mostrará <strong>el proyecto que te fue asignado</strong>
+      y las etapas que debes completar. Solo tú verás tu proyecto.
+    </p>
+    <label for="selGrupo">Grupo</label>
+    <select id="selGrupo" onchange="cargarAlumnos()">
+      <option value="">— Selecciona tu grupo —</option>
+      <option value="501">Grupo 501</option>
+      <option value="502">Grupo 502</option>
+    </select>
+
+    <label for="selAlumno">Nombre del alumno</label>
+    <select id="selAlumno" onchange="mostrarAlumno()" disabled>
+      <option value="">— Primero selecciona tu grupo —</option>
+    </select>
+
+    <div id="panelAlumno" class="alumno-box oculto">
+      <div class="nombre" id="alumnoNombre"></div>
+      <div class="proyecto" id="alumnoProyecto"></div>
+      <div class="empresa" id="alumnoEmpresa"></div>
+    </div>
+  </section>
+
+  <!-- ========== 2. REGLA DE ORO ========== -->
+  <section class="card rojo no-print">
+    <h2>2. Regla de oro del proyecto</h2>
+    <div class="regla-oro">
+      <p style="margin:0 0 .45rem;">
+        <b>🔑 Los Puntos 1 al 9 son REQUISITO para avanzar.</b> Se revisan uno por uno y, al aprobarlos,
+        el docente te entrega el <b>código secreto</b> para desbloquear el siguiente. <b>No otorgan puntos por sí solos.</b>
+      </p>
+      <p style="margin:0 0 .45rem;">
+        <b>⭐ El Punto 10 (Implementación práctica) vale el 50% del proyecto</b> (hasta <b>1.0 punto</b> de los 2.0 totales).
+        Es el único que <b>convierte los puntos 1–9 en calificación</b>.
+      </p>
+      <p style="margin:0;">
+        <b>⚠️ Sin el Punto 10 aprobado, el proyecto completo se registra como N/P</b>
+        (No Presentado), aunque hayas completado los puntos 1 al 9.
+        El N/P implica que el proyecto <b>no suma</b> y se procede conforme al reglamento de evaluación.
+      </p>
+    </div>
+  </section>
+
+  <!-- ========== 3. ASISTENCIA Y DISCIPLINA ========== -->
+  <section class="card rojo no-print">
+    <h2>3. Asistencia, disciplina y cumplimiento secuencial</h2>
+    <div class="asistencia">
+      <p style="margin:0 0 .45rem;">
+        <span class="chip">100% ASISTENCIA</span>
+        <b>La asistencia es obligatoria al 100%.</b> No realizar la actividad el día y la hora indicados
+        es causa directa de <b>N/P (No Presentado)</b> en el proyecto, sin excepción.
+      </p>
+      <p style="margin:0 0 .45rem;">
+        <b>Disciplina:</b> el proyecto se revisa en las fechas programadas. Llegar tarde, no presentarse o
+        interrumpir la sesión de revisión se registra como falta y afecta el derecho a la evaluación.
+      </p>
+      <p style="margin:0 0 .45rem;">
+        <b>Cumplimiento secuencial:</b> no se puede abrir un Punto si el anterior no está completo al 100%.
+        El avance es en orden: 1 → 2 → 3 → … → 10. Sin excepciones.
+      </p>
+      <p style="margin:0;">
+        <b>Honestidad:</b> el trabajo es individual y auténtico. La detección de copia en cualquier etapa
+        se registra conforme al reglamento del plantel.
+      </p>
+    </div>
+  </section>
+
+  <!-- ========== 4. RÚBRICA CON PUNTOS ========== -->
+  <section class="card verde no-print">
+    <h2>4. Rúbrica general del proyecto (valor total: hasta 2.0 puntos)</h2>
+    <p style="margin-top:0;font-size:.9rem;color:#475569;">
+      El proyecto otorga <strong>hasta 2.0 puntos adicionales</strong> al promedio de los dos parciales.
+      La distribución es: <strong>1.0 punto</strong> para los Puntos 1–9 (50%) y <strong>1.0 punto</strong> para el Punto 10 (50%).
+      Los Puntos 1–9 <strong>solo suman si el Punto 10 se aprueba</strong>.
+    </p>
+    <table class="rubrica">
+      <thead>
+        <tr>
+          <th style="width:7%;">Punto</th>
+          <th>Nombre</th>
+          <th style="width:11%;">Valor</th>
+          <th style="width:13%;">¿Requisito?</th>
+          <th style="width:12%;">¿Suma?</th>
+          <th>¿Qué se evalúa?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Presentación del cuaderno</td><td class="pts">0.10</td><td class="req">Sí (habilita)</td><td class="si">Solo si P10 ✓</td><td>Cuaderno forrado, portada, índice, reglamento, reflexión inicial.</td></tr>
+        <tr><td>2</td><td>Glosario técnico ilustrado</td><td class="pts">0.10</td><td class="req">Sí (habilita)</td><td class="si">Solo si P10 ✓</td><td>30 términos con definición propia, ejemplo de tu empresa y dibujos.</td></tr>
+        <tr><td>3</td><td>Cuestionario de casos</td><td class="pts">0.10</td><td class="req">Sí (habilita)</td><td class="si">Solo si P10 ✓</td><td>15 preguntas argumentadas con ejemplos de tu empresa.</td></tr>
+        <tr><td>4</td><td>Estudio de caso "Mi Empresa"</td><td class="pts">0.10</td><td class="req">Sí (habilita)</td><td class="si">Solo si P10 ✓</td><td>4 fases del SDLC aplicadas a tu empresa asignada.</td></tr>
+        <tr><td>5</td><td>Diagrama Entidad-Relación</td><td class="pts">0.15</td><td class="req">Sí (habilita)</td><td class="si">Solo si P10 ✓</td><td>7 entidades con PK, FK, cardinalidades y tabla intermedia.</td></tr>
+        <tr><td>6</td><td>Fichas técnicas de tablas</td><td class="pts">0.10</td><td class="req">Sí (habilita)</td><td class="si">Solo si P10 ✓</td><td>7 fichas con tipos de dato, PK/FK y esquema de relaciones.</td></tr>
+        <tr><td>7</td><td>Guía de formularios, consultas e informes</td><td class="pts">0.10</td><td class="req">Sí (habilita)</td><td class="si">Solo si P10 ✓</td><td>Bocetos, pasos, 17 campos y comparación entre objetos.</td></tr>
+        <tr><td>8</td><td>Algoritmos y diagramas de flujo</td><td class="pts">0.15</td><td class="req">Sí (habilita)</td><td class="si">Solo si P10 ✓</td><td>6 ejercicios completos (análisis, pseudocódigo, diagrama).</td></tr>
+        <tr><td>9</td><td>Autoevaluación y reflexión</td><td class="pts">0.10</td><td class="req">Sí (habilita)</td><td class="si">Solo si P10 ✓</td><td>2 cuartillas con autoevaluación, metacognición y firma.</td></tr>
+        <tr class="total"><td colspan="2">Subtotal Puntos 1–9 (50%)</td><td class="pts">1.00</td><td colspan="3">Solo se acredita si el Punto 10 se aprueba</td></tr>
+        <tr>
+          <td><b>10</b></td>
+          <td><b>Implementación práctica + bitácora + defensa oral</b></td>
+          <td class="pts"><b>1.00</b></td>
+          <td class="req"><b>Sí (obligatorio)</b></td>
+          <td class="si"><b>Sí (habilita todo)</b></td>
+          <td>Funcionalidad (0.40), correspondencia con el diseño (0.20), bitácora (0.20), defensa oral (0.20).</td>
+        </tr>
+        <tr class="total"><td colspan="2">TOTAL DEL PROYECTO</td><td class="pts">2.00</td><td colspan="3">Máximo de puntos adicionales al promedio de parciales</td></tr>
+      </tbody>
+    </table>
+    <div class="regla-oro" style="margin-top:.8rem;font-size:.88rem;">
+      <b>Resumen:</b> si el Punto 10 se aprueba → el proyecto suma hasta <b>2.00 puntos</b> (1.00 de los Puntos 1–9 + 1.00 del Punto 10).
+      Si el Punto 10 <b>no</b> se aprueba → <b>N/P en todo el proyecto</b>, sin importar cuántos puntos 1–9 se hayan completado.
+    </div>
+  </section>
+
+  <!-- ========== 5. HONESTIDAD ========== -->
+  <section class="card ambar no-print">
+    <h2>5. Un compromiso contigo</h2>
+    <div class="honestidad">
+      <p style="margin:0 0 .45rem;">
+        <b>Este proyecto es tuyo.</b> Cada etapa está pensada para que <i>pienses, dibujes, escribas y programes</i>
+        con tus propias manos e ideas. No se trata de entregar rápido, sino de <b>aprender de verdad</b>.
+      </p>
+      <p style="margin:0 0 .45rem;">
+        Cuando el trabajo es auténtico se nota: las ideas fluyen, las dudas se resuelven y el resultado te pertenece.
+        Cuando se copia, se pierde la oportunidad de crecer y el esfuerzo propio se vuelve invisible.
+      </p>
+      <p style="margin:0;">
+        <b>Confiamos en ti.</b> Tu cuaderno será la prueba de lo que sabes hacer. Hazlo con orgullo,
+        con letra clara, con tinta y con honestidad. <b>Lo que construyes hoy te acompañará mañana.</b>
+      </p>
+    </div>
+  </section>
+
+  <!-- ========== 6. ETAPAS ========== -->
+  <section class="card no-print">
+    <h2>6. Tus etapas (desbloqueables)</h2>
+    <p style="margin-top:0;font-size:.9rem;color:#475569;">
+      Cada etapa se desbloquea cuando el docente revisa tu cuaderno y te entrega el <strong>código secreto</strong>.
+      Ingresa el código para ver el detalle de la etapa y continuar. Recuerda: <strong>100% de asistencia</strong> y
+      <strong>cumplimiento secuencial</strong> son obligatorios.
+    </p>
+    <div class="progreso-wrap"><div class="progreso-bar" id="barraProgreso"></div></div>
+    <div class="progreso-txt" id="txtProgreso">0 de 10 etapas desbloqueadas</div>
+    <div id="listaEtapas" style="margin-top:1rem;"></div>
+  </section>
+
+  <!-- ========== 7. INDICACIONES ========== -->
+  <section class="card no-print">
+    <h2>7. Indicaciones generales del cuaderno</h2>
+    <ul style="font-size:.9rem;color:#334155;">
+      <li><strong>Cuaderno exclusivo de espiral</strong> (100 hojas), forrado con papel resistente y rotulado con tu nombre, grupo, materia, docente y ciclo escolar.</li>
+      <li><strong>Portada creativa dibujada a mano</strong> (no impresa): íconos de bases de datos, diagramas ER, código y computadoras.</li>
+      <li><strong>Índice en la primera hoja</strong> con las 10 etapas y número de página.</li>
+      <li><strong>Reglamento personal</strong> de 5 compromisos de honestidad académica, firmado.</li>
+      <li><strong>Reflexión inicial</strong> (mínimo media cuartilla): ¿qué aprendiste y qué esperas demostrar?</li>
+      <li><strong>Todo manuscrito con tinta</strong>, letra legible, sin tachaduras graves. Los diagramas se dibujan a mano (no impresiones).</li>
+      <li><strong>Cuaderno foliado</strong> (numerado) y con cada etapa fechada y firmada por ti al final.</li>
+      <li>La <strong>Etapa 10</strong> es la única digital (USB o carpeta), pero se documenta en el cuaderno con una <strong>bitácora manuscrita</strong> de evidencias.</li>
+      <li><strong>Asistencia del 100%</strong>: no presentarse el día y hora indicados para la revisión de una etapa es causa de N/P.</li>
+      <li><strong>Cumplimiento secuencial</strong>: no se abre un Punto si el anterior no está completo al 100%.</li>
+    </ul>
+  </section>
+
+  <!-- ============================================================
+       ========== 8. ACUSE DE ENTERADO (IMPRIMIBLE) ==========
+       ============================================================ -->
+  <section class="acuse-wrap" id="acuseSeccion">
+    <div class="acuse-encabezado">
+      <div class="folio" id="folioAcuse">Folio: DSI-2026B-PF-02</div>
+      <div class="inst">Colegio de Bachilleres del Estado de México — COBAEM 03 Chimalhuacán</div>
+      <h2>Acuse de Enterado — Proyecto Final</h2>
+      <div class="sub">Módulo III: Desarrollo de Sistemas — Quinto Semestre</div>
+      <div class="datos"><strong>Ciclo Escolar 2026 B</strong> | Grupos: 501 y 502</div>
+      <div class="datos">Docente responsable: LIA. José Huidobro Espejel</div>
+    </div>
+
+    <p>
+      El presente acuse tiene como propósito <strong>informar de manera clara y oportuna</strong> al alumno sobre
+      las <strong>condiciones del Proyecto Final Integrador</strong>, los <strong>criterios de evaluación aplicables</strong>
+      y las <strong>consecuencias académicas</strong> derivadas de su cumplimiento o incumplimiento. Se emite considerando
+      que <strong>se otorgó el tiempo suficiente</strong> para cada etapa, que <strong>se brindó asesoría</strong> para resolverla
+      y que el alumno contó con <strong>ejemplos demostrativos, guías didácticas y materiales de apoyo</strong>.
+    </p>
+
+    <div class="aviso-importante">
+      El desconocimiento del presente escrito no exime al alumno de su cumplimiento.
+      <span>Es obligación del alumno leer, firmar de enterado y acatar lo aquí establecido.</span>
+    </div>
+
+    <h3>1. Regla de oro del proyecto</h3>
+    <ul>
+      <li>Los <strong>Puntos 1 al 9 son requisito habilitante</strong>: se revisan uno por uno y, al aprobarlos, el docente entrega el <strong>código secreto</strong> para desbloquear el siguiente. <strong>No otorgan puntos por sí solos.</strong></li>
+      <li>El <strong>Punto 10 (Implementación práctica) vale el 50% del proyecto</strong> (hasta <strong>1.0 punto</strong>) y es el único que <strong>convierte los Puntos 1–9 en calificación</strong> (hasta <strong>1.0 punto</strong> adicional).</li>
+      <li><strong>Sin el Punto 10 aprobado, el proyecto completo se registra como N/P (No Presentado)</strong>, aunque se hayan completado los Puntos 1 al 9. El N/P implica que el proyecto <strong>no suma</strong> y se procede conforme al reglamento de evaluación.</li>
+    </ul>
+
+    <h3>2. Asistencia, disciplina, honestidad y cumplimiento secuencial</h3>
+    <ul>
+      <li><strong>Asistencia obligatoria al 100%.</strong> No realizar la actividad el día y la hora indicados es causa directa de <strong>N/P</strong>.</li>
+      <li><strong>Disciplina:</strong> el proyecto se revisa en las fechas programadas; llegar tarde, no presentarse o interrumpir la revisión se registra como falta.</li>
+      <li><strong>Cumplimiento secuencial:</strong> no se abre un Punto si el anterior no está completo al 100%. El avance es 1 → 2 → 3 → … → 10.</li>
+      <li><strong>Honestidad:</strong> el trabajo es individual y auténtico; la detección de copia se registra conforme al reglamento del plantel.</li>
+    </ul>
+
+    <h3>3. Valor del proyecto y distribución de puntos</h3>
+    <p>El proyecto otorga <strong>hasta 2.0 puntos adicionales</strong> al promedio de los dos parciales: <strong>1.0 punto</strong> por los Puntos 1–9 (50%) y <strong>1.0 punto</strong> por el Punto 10 (50%). Los Puntos 1–9 solo suman si el Punto 10 se aprueba.</p>
+    <table class="tabla-condiciones">
+      <thead>
+        <tr><th style="width:8%;">Punto</th><th>Actividad</th><th style="width:14%;">Valor</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Presentación del cuaderno</td><td>0.10</td></tr>
+        <tr><td>2</td><td>Glosario técnico ilustrado</td><td>0.10</td></tr>
+        <tr><td>3</td><td>Cuestionario de casos</td><td>0.10</td></tr>
+        <tr><td>4</td><td>Estudio de caso "Mi Empresa"</td><td>0.10</td></tr>
+        <tr><td>5</td><td>Diagrama Entidad-Relación</td><td>0.15</td></tr>
+        <tr><td>6</td><td>Fichas técnicas de tablas</td><td>0.10</td></tr>
+        <tr><td>7</td><td>Guía de formularios, consultas e informes</td><td>0.10</td></tr>
+        <tr><td>8</td><td>Algoritmos y diagramas de flujo</td><td>0.15</td></tr>
+        <tr><td>9</td><td>Autoevaluación y reflexión</td><td>0.10</td></tr>
+        <tr><td colspan="2"><b>Subtotal Puntos 1–9</b></td><td><b>1.00</b></td></tr>
+        <tr><td><b>10</b></td><td><b>Implementación práctica + bitácora + defensa oral</b></td><td><b>1.00</b></td></tr>
+        <tr><td colspan="2"><b>TOTAL DEL PROYECTO</b></td><td><b>2.00</b></td></tr>
+      </tbody>
+    </table>
+
+    <h3>4. Condiciones que respaldan la evaluación</h3>
+    <p>Se hace constar que el alumno contó con <strong>todas las condiciones</strong> para realizar el proyecto: tiempo suficiente, asesoría del docente, ejemplos demostrativos, guías didácticas, materiales de apoyo y retroalimentación durante el proceso. Por lo anterior, <strong>no procede justificación por falta de tiempo, material o acompañamiento</strong>.</p>
+
+    <h3>5. Resultados y consecuencias académicas</h3>
+    <table class="tabla-condiciones">
+      <thead>
+        <tr><th style="width:32%;">Situación del alumno</th><th>Acción y consecuencia académica</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="nivel-ok">Cumple asistencia, disciplina y honestidad; completa Puntos 1–9 <strong>y aprueba el Punto 10</strong></td>
+          <td>El proyecto se considera <strong>acreditado</strong> y suma hasta <strong>2.0 puntos</strong> (1.0 de los Puntos 1–9 + 1.0 del Punto 10), conforme a la tabla de conversión vigente.</td>
+        </tr>
+        <tr>
+          <td class="nivel-alerta">Completa los Puntos 1–9 <strong>pero no aprueba el Punto 10</strong></td>
+          <td>El proyecto se registra como <strong>N/P (No Presentado)</strong>. Los Puntos 1–9 <strong>no suman</strong> calificación. Se procede conforme al reglamento de evaluación.</td>
+        </tr>
+        <tr>
+          <td class="nivel-critico">Falta a una revisión, no realiza la actividad el día y hora indicados, <strong>o no presenta el Punto 10</strong></td>
+          <td>El proyecto se registra como <strong>N/P (No Presentado)</strong>. Se procede conforme al reglamento de evaluación.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>6. Firma de enterado</h3>
+    <p>El alumno firma de enterado el presente acuse, manifestando que <strong>conoce y acepta</strong> las condiciones del Proyecto Final, los criterios aplicables, la obligación de asistencia al 100%, la disciplina, la honestidad y el cumplimiento secuencial, así como las consecuencias académicas derivadas de su cumplimiento o incumplimiento.</p>
+
+    <div class="acuse-alumno-datos">
+      <div class="campo-dato" id="campoNombre">
+        <label>Nombre completo del alumno (iniciando por apellidos):</label>
+        <input type="text" id="nombreAlumno" placeholder="Ejemplo: Huidobro Espejel José" autocomplete="off">
+        <div class="ayuda">Formato: Apellido Paterno, Apellido Materno, Nombre(s)</div>
+        <div class="mensaje-error" id="errorNombre">Escribe al menos 2 palabras, solo letras y espacios.</div>
+      </div>
+      <div class="campo-dato">
+        <label>Grupo:</label>
+        <div class="selector-grupo">
+          <label><input type="radio" name="grupoAcuse" value="501"> <span>501</span></label>
+          <label><input type="radio" name="grupoAcuse" value="502"> <span>502</span></label>
+        </div>
+      </div>
+      <div class="campo-dato">
+        <label>Fecha:</label>
+        <input type="date" id="fechaFirma">
+      </div>
+      <div class="campo-dato">
+        <label>Correo electrónico (opcional):</label>
+        <input type="text" id="correoAlumno" placeholder="alumno@ejemplo.com" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="firma-digital">
+      <h4>✍️ Firma digital del alumno</h4>
+      <p>Dibuja tu firma en el recuadro. Al terminar, presiona "Imprimir / Guardar PDF".</p>
+      <div class="canvas-firma-wrapper" id="canvasWrapper">
+        <canvas id="canvasFirma" width="400" height="100"></canvas>
+        <span class="pista">Firma aquí</span>
+      </div>
+    </div>
+
+    <div class="aviso-nombre" id="avisoNombre">
+      ⚠️ Para imprimir, completa el nombre, selecciona el grupo y realiza la firma.
+    </div>
+
+    <div class="botones-firma">
+      <button type="button" class="btn-firma limpiar" id="btnLimpiarFirma">🗑️ Limpiar firma</button>
+      <button type="button" class="btn-firma limpiar" id="btnLimpiarDatos">🧹 Limpiar datos</button>
+      <button type="button" class="btn-firma guardar" id="btnGuardarPDF">🖨️ Imprimir / Guardar PDF</button>
+    </div>
+
+    <div class="firma-grid">
+      <div class="firma-campo">
+        <div class="nombre-impreso" id="nombreImpreso"></div>
+        <div class="espacio-firma-real">
+          <canvas id="canvasFirmaClon" style="display:none;" width="200" height="50"></canvas>
+        </div>
+        <div class="firma-linea">
+          Firma del Alumno
+          <small>Nombre y firma de enterado</small>
+        </div>
+      </div>
+      <div class="firma-campo">
+        <div class="espacio-firma-real"></div>
+        <div class="firma-linea">
+          LIA. José Huidobro Espejel
+          <small>Docente de Desarrollo de Sistemas</small>
+        </div>
+      </div>
+    </div>
+
+    <p style="text-align:center; margin-top:.7rem; font-size:.68rem; color:#777;">
+      COBAEM 03 Chimalhuacán | Módulo III: Desarrollo de Sistemas | Ciclo 2026 B<br>
+      Documento oficial — Folio DSI-2026B-PF-02
+    </p>
+  </section>
+
+</main>
+
+<footer class="footer no-print">
+  <p>Guía interactiva del Proyecto Final · Desarrollo de Sistemas I · COBAEM 03 Chimalhuacán</p>
+  <p>Docente: LIA José Huidobro Espejel · Ciclo 2026-2027</p>
+</footer>
+
+<script>
+/* ============================================================
+   1. DATOS DE ALUMNOS Y PROYECTOS
+   ============================================================ */
+const ALUMNOS = {
+  "501": [
+    ["ALANIS ENCISO DAVID",1],["BRAVO LOPEZ NATALIA",1],["CHAVEZ DAVID ALEJANDRO",1],
+    ["CRUZ SANCHEZ MELANNIE ZOE",2],["DANIEL ARAIZA ZOE",2],["DE LUNA GARCIA BRYAN",1],
+    ["FERNANDEZ CORTES BENLLAMIN ADONAY",3],["FLORES ESPINOSA FREDDIE CALEB",10],
+    ["GALEOTE BUENDIA ALAN ERNESTO",10],["GARCIA BERMUDEZ JAAZIEL ISAI",6],
+    ["GASCA ORTIZ KEILA INES",3],["HERNANDEZ DOMINGUEZ ERICK ALEXIS",4],
+    ["HERNANDEZ GONZALEZ DANIEL",5],["HERNANDEZ MARQUEZ DONOVAN JESUS",4],
+    ["HERNANDEZ MORENO ALDO",7],["JIMENEZ ALONSO EDWIN JAVIER",2],
+    ["LEON ESTRADA DARYEM ISSAC",9],["MALDONADO ROQUE JEAN CARLO",3],
+    ["MATEO FERRER ITZEL JIMENA",5],["MEDINA VAZQUEZ JAZMIN YAITZEL",5],
+    ["MEDRANO VERA MARIA FERNANDA",4],["MENDOZA HERNANDEZ EVELIN MICHAEL",6],
+    ["NOVA TORRES JENNIFER",5],["OJANGUREN DIAZ JOSE ANGEL",6],
+    ["PABLO EVANGELISTA JESUS ERNESTO",7],["PEREZ MENDOZA ALEXIA SAYURI",6],
+    ["RAMIREZ HERNANDEZ ANGEL BARUCH",8],["ROSAS HERNANDEZ ERICK JOSHUA",6],
+    ["SANTIAGO CARDENAS YOVANY ISRAEL",3],["SANTIAGO SILVA ALEJANDRO HAZIEL",4],
+    ["SANTIAGO VALVERDE ANGEL ISAAC",2],["SEGUNDO HERNANDEZ MAURICIO SANTIAGO",7],
+    ["SEGUNDO HERNANDEZ MONICA AIDE",8],["SILVA RAMIREZ KEVIN DONOVAN",7],
+    ["SOSA MARTINEZ BRAYAN ALEJANDRO",8],["VALENTINO GUERRERO MABEL",9],
+    ["VAZQUEZ GARCIA DANAHE YOZABETH",9],["ZETINA MENDOZA ARIADNA PENELOPE",8]
+  ],
+  "502": [
+    ["ARENAS PAZ DIANA LAURA",1],["BADILLO ORDOÑEZ JUAN MANUEL",9],
+    ["BANDA AGUDO GUSTAVO",1],["BUENDIA BENITEZ LESLIE YAMILET",1],
+    ["CANIZALES RAMIREZ ANGELICA RUBI",2],["CASTILLO ALVAREZ ALEXIS RAUL",1],
+    ["CASTILLO POPOCA HANNIA LARISA",2],["DIAZ CRUZ HUGO EDUARDO",2],
+    ["FRIAS SALAZAR DOSTIN YAEL",10],["GARCIA ASHLEY",3],
+    ["GARCIA MORALES NORMAN FRANCISCO",2],["GASCA OLAYO SULEIM ANABEL",4],
+    ["GAYTAN HERNANDEZ ERICK",3],["GOMEZ VAZQUEZ PAMELA BETZABE",5],
+    ["GONZALEZ LAGUNAS LIZBETH",4],["HERNANDEZ IZQUIERDO GILBERTO ANTONIO",3],
+    ["HERNANDEZ TAGAL AARON SALATIEL",3],["JIMENEZ ELIZALDE ANTONIO ZAID",4],
+    ["LEYVA CRUZ ERICK EDWIN",4],["LOPEZ MARTINEZ SUGEILI JANAI",9],
+    ["LOPEZ SALAZAR DAIRON ALEXIS",5],["MALFAVON SANCHEZ EVELYN FERNANDA",6],
+    ["MARAVILLA RODRIGUEZ SAMARA REMEDIOS",6],["MARTINEZ PEREZ DIANA PAOLA",5],
+    ["MARTINEZ RICO ANGIE ALISON",5],["MEDINA SANCHEZ EMILY SAMANTA",6],
+    ["MENDOZA BOLAÑOS JUAN DYLAN",7],["PEREZ ESPINOSA MELANIE JACQUELINE",8],
+    ["PINEDA CARRETO ANGELICA GABRIELLE",6],["REYES MARTINEZ BRENDA NOEMI",9],
+    ["SANTIAGO LOPEZ OSVALDO JESUS",7],["SANTIAGO REYES ITZAE YARETZI",7],
+    ["SANTOS VALERIANO SANDRA LUCIA",10],["TOLEDO MORALES JESUS DENNIS",7],
+    ["TORRES VAZQUEZ JESUS JUVENAL",8],["VALLE NAJERA ALISON NAYELI",10],
+    ["ZUÑIGA SOBERANO ALEXIS",8]
+  ]
+};
+
+/* ============================================================
+   2. EMPRESAS POR PROYECTO
+   ============================================================ */
+const EMPRESAS = {
+  1:{nombre:"Papelería \"El Lápiz Feliz\"", giro:"Venta de útiles escolares",
+     entidades:"Proveedores, Productos, Clientes, Ventas, Empleados, Envíos, DetalleVenta",
+     programa:"Calcular total con IVA y descuento por mayoreo (más de 20 piezas)"},
+  2:{nombre:"Taquería \"El Buen Pastor\"", giro:"Venta de comida",
+     entidades:"Proveedores, Platillos, Clientes, Pedidos, Meseros, Repartidores, DetallePedido",
+     programa:"Calcular cuenta con propina (10%) y división entre comensales"},
+  3:{nombre:"Veterinaria \"Huellitas\"", giro:"Servicios veterinarios",
+     entidades:"Proveedores, Medicamentos, Dueños, Mascotas, Consultas, Veterinarios, DetalleConsulta",
+     programa:"Calcular costo de consulta + medicamento + IVA"},
+  4:{nombre:"Ferretería \"El Tornillo\"", giro:"Venta de herramientas",
+     entidades:"Proveedores, Herramientas, Clientes, Ventas, Empleados, Envíos, DetalleVenta",
+     programa:"Calcular total con descuento por volumen (más de 50 piezas)"},
+  5:{nombre:"Pastelería \"Dulce Hogar\"", giro:"Venta de pasteles",
+     entidades:"Proveedores, Pasteles, Clientes, Pedidos, Reposteros, Repartidores, DetallePedido",
+     programa:"Calcular precio de pastel según porciones y anticipo (50%)"},
+  6:{nombre:"Gimnasio \"Fuerza Total\"", giro:"Servicios deportivos",
+     entidades:"Proveedores, Membresías, Clientes, Inscripciones, Entrenadores, Recepcionistas, DetalleInscripción",
+     programa:"Calcular mensualidad con descuento por 3 o más meses"},
+  7:{nombre:"Librería \"El Saber\"", giro:"Venta de libros",
+     entidades:"Proveedores, Libros, Clientes, Ventas, Empleados, Envíos, DetalleVenta",
+     programa:"Calcular total de libros con IVA y envío gratis (más de $500)"},
+  8:{nombre:"Taller \"Motor Rápido\"", giro:"Reparación de autos",
+     entidades:"Proveedores, Refacciones, Clientes, Servicios, Mecánicos, Recepcionistas, DetalleServicio",
+     programa:"Calcular costo de reparación (mano de obra + refacción)"},
+  9:{nombre:"Boutique \"Moda Express\"", giro:"Venta de ropa",
+     entidades:"Proveedores, Prendas, Clientes, Ventas, Vendedores, Envíos, DetalleVenta",
+     programa:"Calcular total con descuento por temporada (20%)"},
+  10:{nombre:"Farmacia \"Salud Plus\"", giro:"Venta de medicamentos",
+     entidades:"Proveedores, Medicamentos, Clientes, Ventas, Farmacéuticos, Envíos, DetalleVenta",
+     programa:"Calcular total con IVA y descuento a adultos mayores (10%)"}
+};
+
+/* ============================================================
+   3. ETAPAS CON VALOR EN PUNTOS
+   ============================================================ */
+const ETAPAS = [
+  {n:1, titulo:"Presentación del cuaderno", valor:"0.10",
+   detalle:[
+     "Cuaderno exclusivo de espiral (100 hojas), forrado con papel resistente.",
+     "Rotulado: nombre completo, grupo, materia, docente y ciclo escolar.",
+     "Portada creativa dibujada a mano (no impresa): íconos de BD, ER, código y computadoras.",
+     "Índice en la primera hoja con las 10 etapas y número de página.",
+     "Reglamento personal de 5 compromisos de honestidad académica, firmado.",
+     "Reflexión inicial (mínimo media cuartilla): ¿qué aprendiste y qué esperas demostrar?",
+     "Cuaderno foliado (numerado)."]},
+  {n:2, titulo:"Glosario técnico ilustrado", valor:"0.10",
+   detalle:[
+     "30 términos organizados alfabéticamente, manuscritos con tinta.",
+     "Cada término: definición propia (con tus palabras, no copiada), ejemplo aplicado a tu empresa y dibujo.",
+     "Mínimo 15 términos con dibujo o esquema.",
+     "Incluye términos del parcial 1, del parcial 2 y transversales."]},
+  {n:3, titulo:"Cuestionario de casos", valor:"0.10",
+   detalle:[
+     "15 preguntas (5 de SI y SDLC, 5 de Modelo ER y BD, 5 de PSeInt).",
+     "Cada respuesta con argumentación (mínimo 5 líneas).",
+     "Al menos 6 respuestas deben usar como ejemplo TU empresa asignada.",
+     "Incluye diagramas dibujados a mano en las preguntas que lo pidan."]},
+  {n:4, titulo:"Estudio de caso \"Mi Empresa\"", valor:"0.10",
+   detalle:[
+     "Fase 1 – Investigación: nombre, giro, 2 problemas, 1 oportunidad y viabilidad (una cuartilla).",
+     "Fase 2 – Análisis: 5 requisitos funcionales, 2 no funcionales y 3 preguntas de entrevista.",
+     "Fase 3 – Diseño: modelo ER a mano (mínimo 4 entidades) y boceto de la pantalla principal.",
+     "Fase 4 – Desarrollo: párrafo explicando cómo implementarías el sistema en Access."]},
+  {n:5, titulo:"Diagrama Entidad-Relación de tu empresa", valor:"0.15",
+   detalle:[
+     "Dibujo a mano del ER completo con las 7 entidades de tu empresa asignada.",
+     "Simbología correcta: rectángulos, óvalos, rombos.",
+     "PK subrayada en cada entidad y FK anotadas al margen.",
+     "Nombre de cada relación y cardinalidades (1, N, M).",
+     "Atributos propios de la tabla intermedia.",
+     "Leyenda final explicando cada relación en una línea."]},
+  {n:6, titulo:"Fichas técnicas de tablas", valor:"0.10",
+   detalle:[
+     "7 fichas técnicas manuscritas (Campo, Tipo de dato, Tamaño, PK/FK, Descripción).",
+     "Esquema de relaciones dibujado (FK → PK).",
+     "Párrafo: ¿por qué en Access no se puede crear directamente una relación N:M?",
+     "Checklist de 8 pasos para crear una tabla en Access."]},
+  {n:7, titulo:"Guía de formularios, consultas e informes", valor:"0.10",
+   detalle:[
+     "Boceto a mano del formulario principal de tu empresa.",
+     "6 pasos para crear el formulario con el Asistente.",
+     "6 botones de comando dibujados y explicados.",
+     "3 personalizaciones visuales.",
+     "Diseño de consulta dibujado y lista de 17 campos adaptados a tu giro.",
+     "Boceto del informe y 4 pasos para crearlo.",
+     "Párrafo: diferencia entre formulario, consulta e informe."]},
+  {n:8, titulo:"Algoritmos y diagramas de flujo", valor:"0.15",
+   detalle:[
+     "6 ejercicios completos: enunciado + análisis + pseudocódigo + diagrama a mano.",
+     "Ejercicios comunes: IVA, promedio, descuento, menú, tabla de multiplicar.",
+     "Ejercicio 6: el programa de TU empresa.",
+     "Simbología correcta: óvalo, paralelogramo, rectángulo, rombo.",
+     "Tabla comparativa: ¿condicional o bucle? con 2 ejemplos de cada uno."]},
+  {n:9, titulo:"Autoevaluación y reflexión", valor:"0.10",
+   detalle:[
+     "Mínimo 2 cuartillas manuscritas.",
+     "Autoevaluación por parcial: mejor tema y tema más difícil.",
+     "Reflexión sobre el aprendizaje individual con tu empresa asignada.",
+     "Metacognición: 3 estrategias usadas y qué harías diferente.",
+     "Proyección: aplicación en tu vida profesional o emprendimiento familiar.",
+     "Firma de compromiso de autoría."]},
+  {n:10, titulo:"Implementación práctica + bitácora + defensa oral", valor:"1.00",
+   detalle:[
+     "Access (recomendado): 7 tablas con PK/FK, relaciones con integridad referencial, 5 registros por tabla, 2 formularios con botones, 2 consultas, 1 informe con logo y pie.",
+     "PSeInt (alternativa): 6 archivos .psc funcionales corregidos tras ejecución.",
+     "Bitácora manuscrita: captura o dibujo de cada objeto + explicación de 3 líneas por objeto (mínimo 12 objetos en Access o 18 explicaciones en PSeInt).",
+     "Defensa oral: el docente preguntará al azar sobre cualquier objeto del proyecto.",
+     "Criterios: Funcionalidad (0.40), Correspondencia con el diseño (0.20), Bitácora (0.20), Defensa oral (0.20)."]}
+];
+
+/* ============================================================
+   4. CÓDIGOS SECRETOS
+   ============================================================ */
+const CODIGOS = {
+  1:"CUADERNO-LISTO", 2:"GLOSARIO-30", 3:"CASOS-15", 4:"MI-EMPRESA",
+  5:"ER-7-ENTIDADES", 6:"FICHAS-7", 7:"ACCESS-GUIA", 8:"PSEINT-6",
+  9:"REFLEXION-FIRMADA", 10:"IMPLEMENTACION-FINAL"
+};
+
+/* ============================================================
+   5. ESTADO POR ALUMNO
+   ============================================================ */
+const CLAVE_ESTADO = "proyectoDS1_estado_v3";
+let estado = {};
+try { estado = JSON.parse(localStorage.getItem(CLAVE_ESTADO) || "{}"); } catch(e){ estado = {}; }
+function guardarEstado(){ try{ localStorage.setItem(CLAVE_ESTADO, JSON.stringify(estado)); }catch(e){} }
+
+let alumnoActual = null;
+
+/* ============================================================
+   6. CARGA DE ALUMNOS
+   ============================================================ */
+function cargarAlumnos(){
+  const g = document.getElementById("selGrupo").value;
+  const sel = document.getElementById("selAlumno");
+  sel.innerHTML = '<option value="">— Selecciona tu nombre —</option>';
+  document.getElementById("panelAlumno").classList.add("oculto");
+  document.getElementById("listaEtapas").innerHTML = "";
+  actualizarProgreso();
+  if(!g){ sel.disabled = true; return; }
+  const lista = ALUMNOS[g].slice().sort((a,b)=>a[0].localeCompare(b[0]));
+  lista.forEach(([nombre,proyecto])=>{
+    const op = document.createElement("option");
+    op.value = nombre + "||" + proyecto;
+    op.textContent = nombre;
+    sel.appendChild(op);
+  });
+  sel.disabled = false;
+}
+
+function mostrarAlumno(){
+  const g = document.getElementById("selGrupo").value;
+  const val = document.getElementById("selAlumno").value;
+  if(!val){ document.getElementById("panelAlumno").classList.add("oculto"); document.getElementById("listaEtapas").innerHTML=""; actualizarProgreso(); return; }
+  const [nombre, proyectoStr] = val.split("||");
+  const proyecto = parseInt(proyectoStr,10);
+  alumnoActual = {grupo:g, nombre, proyecto};
+  const emp = EMPRESAS[proyecto];
+  document.getElementById("alumnoNombre").textContent = nombre;
+  document.getElementById("alumnoProyecto").innerHTML =
+    "<strong>Grupo " + g + "</strong> · Proyecto asignado: <strong>N.º " + proyecto + "</strong>";
+  document.getElementById("alumnoEmpresa").textContent = emp.nombre + " — " + emp.giro;
+  document.getElementById("panelAlumno").classList.remove("oculto");
+  renderEtapas();
+}
+
+/* ============================================================
+   7. RENDERIZADO DE ETAPAS
+   ============================================================ */
+function claveEstado(){ return alumnoActual ? (alumnoActual.grupo + "::" + alumnoActual.nombre) : null; }
+function estaDesbloqueada(n){
+  const k = claveEstado();
+  if(!k) return false;
+  return !!(estado[k] && estado[k][n]);
+}
+
+function renderEtapas(){
+  const cont = document.getElementById("listaEtapas");
+  cont.innerHTML = "";
+  if(!alumnoActual){ actualizarProgreso(); return; }
+  const emp = EMPRESAS[alumnoActual.proyecto];
+
+  ETAPAS.forEach(et=>{
+    const desbloqueada = estaDesbloqueada(et.n);
+    const div = document.createElement("div");
+    div.className = "etapa " + (desbloqueada ? "desbloqueada" : "bloqueada");
+    div.id = "etapa-" + et.n;
+
+    let detalleHTML = "";
+    if(desbloqueada){
+      let items = et.detalle.map(d=>"<li>"+d+"</li>").join("");
+      let extra = "";
+      if(et.n === 5) extra = "<p style='margin:.4rem 0 0;'><b>Entidades de tu empresa:</b> " + emp.entidades + "</p>";
+      if(et.n === 8) extra = "<p style='margin:.4rem 0 0;'><b>Programa de tu empresa (Ejercicio 6):</b> " + emp.programa + "</p>";
+      if(et.n === 10) extra = "<p style='margin:.4rem 0 0;'><b>Tu empresa:</b> " + emp.nombre + " (" + emp.giro + "). Implementa las 7 tablas: " + emp.entidades + ".</p>";
+      detalleHTML = "<div class='detalle'><ul>"+items+"</ul>"+extra+"</div>";
+    }
+
+    let controlHTML = "";
+    if(desbloqueada){
+      controlHTML = "<div class='estado ok'>✅ Etapa desbloqueada</div>";
+    } else {
+      controlHTML = `
+        <div class="estado lock">🔒 Etapa bloqueada. Ingresa el código que te dio el docente.</div>
+        <div class="input-codigo">
+          <input type="text" id="cod-${et.n}" placeholder="CÓDIGO SECRETO" maxlength="30">
+          <button class="btn verde" onclick="intentarDesbloquear(${et.n})">Desbloquear</button>
+        </div>
+        <div class="msg-codigo" id="msg-${et.n}"></div>`;
+    }
+
+    const etiquetaValor = et.n === 10
+      ? `<span class="peso final">${et.valor} pts · habilita todo</span>`
+      : `<span class="peso req">${et.valor} pts · requisito</span>`;
+
+    div.innerHTML = `
+      <div class="num">${et.n}</div>
+      <div class="cuerpo">
+        <div class="titulo">${et.titulo}${etiquetaValor}</div>
+        ${controlHTML}
+        ${detalleHTML}
+      </div>`;
+    cont.appendChild(div);
+  });
+  actualizarProgreso();
+}
+
+function intentarDesbloquear(n){
+  const inp = document.getElementById("cod-"+n);
+  const msg = document.getElementById("msg-"+n);
+  const val = (inp.value||"").trim().toUpperCase();
+  if(!val){ msg.className="msg-codigo err"; msg.textContent="Escribe el código."; return; }
+  if(val === CODIGOS[n]){
+    const k = claveEstado();
+    if(!estado[k]) estado[k] = {};
+    estado[k][n] = true;
+    guardarEstado();
+    renderEtapas();
+  } else {
+    msg.className="msg-codigo err";
+    msg.textContent="Código incorrecto. Verifica con tu docente.";
+  }
+}
+
+function actualizarProgreso(){
+  const total = ETAPAS.length;
+  let ok = 0;
+  if(alumnoActual){
+    for(let i=1;i<=total;i++) if(estaDesbloqueada(i)) ok++;
+  }
+  const pct = Math.round(ok*100/total);
+  const barra = document.getElementById("barraProgreso");
+  const txt = document.getElementById("txtProgreso");
+  if(barra) barra.style.width = pct + "%";
+  if(txt) txt.textContent = ok + " de " + total + " etapas desbloqueadas (" + pct + "%)";
+}
+
+/* ============================================================
+   8. ACUSE: NOMBRE, FIRMA, IMPRESIÓN
+   ============================================================ */
+const canvas = document.getElementById('canvasFirma');
+const canvasClon = document.getElementById('canvasFirmaClon');
+const ctx = canvas.getContext('2d', { desynchronized: true });
+const ctxClon = canvasClon.getContext('2d');
+const wrapper = document.getElementById('canvasWrapper');
+const nombreInput = document.getElementById('nombreAlumno');
+const nombreImpreso = document.getElementById('nombreImpreso');
+const campoNombre = document.getElementById('campoNombre');
+const fechaInput = document.getElementById('fechaFirma');
+const correoInput = document.getElementById('correoAlumno');
+const avisoNombre = document.getElementById('avisoNombre');
+
+let dibujando = false, haFirmado = false, ultimoPunto = null, puntos = [];
+
+nombreInput.addEventListener('input', (e) => {
+  nombreImpreso.textContent = e.target.value.toUpperCase();
+});
+
+function ajustarCanvas(){
+  const ratio = Math.max(window.devicePixelRatio || 1, 3);
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.round(rect.width * ratio);
+  canvas.height = Math.round(rect.height * ratio);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#1a5276'; ctx.fillStyle = '#1a5276';
+}
+
+function getPos(e){
+  const rect = canvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top,
+           presion: e.pressure && e.pressure > 0 ? e.pressure : 0.5 };
+}
+
+function dibujarPunto(p){
+  if(!ultimoPunto){
+    ctx.beginPath(); ctx.arc(p.x, p.y, 1.2, 0, Math.PI*2); ctx.fill();
+    ultimoPunto = p; return;
+  }
+  const medio = { x:(ultimoPunto.x+p.x)/2, y:(ultimoPunto.y+p.y)/2 };
+  ctx.beginPath(); ctx.moveTo(ultimoPunto.x, ultimoPunto.y);
+  ctx.quadraticCurveTo(ultimoPunto.x, ultimoPunto.y, medio.x, medio.y);
+  ctx.lineWidth = 1.5 + p.presion * 3; ctx.stroke();
+  ultimoPunto = p;
+}
+
+canvas.addEventListener('pointerdown', (e)=>{
+  e.preventDefault();
+  canvas.setPointerCapture(e.pointerId);
+  dibujando = true; ultimoPunto = null; puntos = [];
+  const p = getPos(e); puntos.push(p); dibujarPunto(p);
+  if(!haFirmado){ haFirmado = true; wrapper.classList.add('firmado'); }
+});
+canvas.addEventListener('pointermove', (e)=>{
+  if(!dibujando) return;
+  e.preventDefault();
+  const eventos = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  for(const ev of eventos){
+    const p = getPos(ev);
+    if(ultimoPunto){
+      const dx = p.x-ultimoPunto.x, dy = p.y-ultimoPunto.y;
+      if(Math.hypot(dx,dy) < 0.5) continue;
+    }
+    puntos.push(p); dibujarPunto(p);
+  }
+});
+if('onpointerrawupdate' in canvas){
+  canvas.addEventListener('pointerrawupdate', (e)=>{
+    if(!dibujando) return;
+    const p = getPos(e); puntos.push(p); dibujarPunto(p);
+  });
+}
+function finalizarTrazo(e){
+  if(!dibujando) return;
+  e.preventDefault(); dibujando = false; ultimoPunto = null;
+  if(canvas.releasePointerCapture && e.pointerId !== undefined){
+    try{ canvas.releasePointerCapture(e.pointerId); }catch(_){}
+  }
+}
+canvas.addEventListener('pointerup', finalizarTrazo);
+canvas.addEventListener('pointercancel', finalizarTrazo);
+canvas.addEventListener('pointerleave', finalizarTrazo);
+
+function limpiarFirma(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  haFirmado = false; ultimoPunto = null; puntos = [];
+  wrapper.classList.remove('firmado');
+}
+document.getElementById('btnLimpiarFirma').addEventListener('click', limpiarFirma);
+document.getElementById('btnLimpiarDatos').addEventListener('click', ()=>{
+  if(!confirm('¿Deseas limpiar todos los datos (nombre, grupo, fecha, correo y firma)?')) return;
+  nombreInput.value = ''; nombreImpreso.textContent = '';
+  correoInput.value = '';
+  campoNombre.classList.remove('error');
+  document.querySelectorAll('input[name="grupoAcuse"]').forEach(r => r.checked = false);
+  const hoy = new Date();
+  fechaInput.value = `${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}-${String(hoy.getDate()).padStart(2,'0')}`;
+  limpiarFirma();
+  avisoNombre.classList.remove('visible');
+  document.title = 'Proyecto Final · Desarrollo de Sistemas I · COBAEM 03';
+});
+
+document.getElementById('btnGuardarPDF').addEventListener('click', ()=>{
+  const nombreValido = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü]+(?:\s+[A-Za-zÁÉÍÓÚáéíóúÑñÜü]+)+$/.test(nombreInput.value.trim());
+  const grupoSeleccionado = document.querySelector('input[name="grupoAcuse"]:checked');
+  if(!nombreValido || !grupoSeleccionado || !haFirmado){
+    avisoNombre.classList.add('visible');
+    avisoNombre.scrollIntoView({ behavior:'smooth', block:'center' });
+    return;
+  }
+  avisoNombre.classList.remove('visible');
+  canvasClon.width = 200; canvasClon.height = 50;
+  ctxClon.clearRect(0,0,canvasClon.width,canvasClon.height);
+  ctxClon.drawImage(canvas, 0, 0, canvasClon.width, canvasClon.height);
+  canvasClon.style.display = 'block';
+  wrapper.style.display = 'none';
+
+  const nombreLimpio = nombreInput.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'_');
+  document.title = `${nombreLimpio}_${grupoSeleccionado.value}_ACUSE`;
+
+  setTimeout(()=>{
+    window.print();
+    setTimeout(()=>{
+      wrapper.style.display = 'inline-block';
+      canvasClon.style.display = 'none';
+      document.title = 'Proyecto Final · Desarrollo de Sistemas I · COBAEM 03';
+    }, 1000);
+  }, 100);
+});
+
+/* ============================================================
+   9. INICIALIZACIÓN
+   ============================================================ */
+document.addEventListener("DOMContentLoaded", ()=>{
+  const cont = document.getElementById("listaEtapas");
+  ETAPAS.forEach(et=>{
+    const div = document.createElement("div");
+    div.className = "etapa bloqueada";
+    const etiquetaValor = et.n === 10
+      ? `<span class="peso final">${et.valor} pts · habilita todo</span>`
+      : `<span class="peso req">${et.valor} pts · requisito</span>`;
+    div.innerHTML = `
+      <div class="num">${et.n}</div>
+      <div class="cuerpo">
+        <div class="titulo">${et.titulo}${etiquetaValor}</div>
+        <div class="estado lock">🔒 Selecciona tu nombre y grupo para ver el estado de esta etapa.</div>
+      </div>`;
+    cont.appendChild(div);
+  });
+  actualizarProgreso();
+  const hoy = new Date();
+  fechaInput.value = `${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}-${String(hoy.getDate()).padStart(2,'0')}`;
+  window.addEventListener('load', ajustarCanvas);
+});
+</script>
+</body>
+</html>
